@@ -5,6 +5,6 @@
 		"outputDirectory": "site"
 	},
 	"superpowers": {
-		"injection": "off"
+		"disable_all_injection": true
 	}
 }
