@@ -28,7 +28,34 @@ h1,h2,h3,p{margin:0}
 .solid:hover,.round:hover{background:#e2f4cf}
 .solid:active,.round:active{box-shadow:none}
 .box{border-radius:17px;overflow:hidden}
-#view{position:relative;background:#95e1fc;isolation:isolate}
+#panorama{position:relative;background:#95e1fc;isolation:isolate}
+#courseBar{padding:5px 20px 5px 10px;border-top:2px solid var(--ink)}
+#courses{font-size:16px;gap:9px;letter-spacing:-.02em}
+#courses svg:first-child{color:var(--green);width:22px;height:22px}
+#courses small{font:650 12px var(--mono);text-transform:uppercase;color:var(--green)}
+#courses small::after{content:" /"}
+#progress{font:600 13px var(--mono)}
+dialog:has(.catalog){width:min(94%,680px)}
+.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#content .destination{border:1.5px solid var(--line);padding:0;display:block;overflow:hidden;text-align:left;white-space:normal}
+#content .destination[aria-current=true]{border-color:var(--green);box-shadow:0 0 0 1px var(--green);background:#effbdc}
+.destination canvas{width:100%;height:auto}
+.destination strong{margin:7px 10px 0;font-size:16px;line-height:1.15;letter-spacing:-.02em}
+.destination small{display:block;color:#486058;font-size:13px;margin:3px 10px 8px;font-weight:500}
+.destination .tally{font:700 13px var(--mono);color:var(--green)}
+@media(max-width:580px){
+ .catalog{grid-template-columns:100%}
+ .destination canvas{max-height:68px;object-fit:cover;object-position:center 30%}
+ #courseBar{padding:3px 12px 3px 3px;gap:4px}
+ #courses{font-size:14px;gap:5px;padding:5px}
+ #courses small{display:none}
+ #progress{font-size:12px}
+}
+@media(max-width:420px){
+ #progress i{display:none}
+ #editor .bar{gap:4px;padding-inline:8px}
+ #editor .bar .group{gap:3px}
+}
 #scene{width:100%;aspect-ratio:480/116}
 #intro{position:absolute;top:12%;left:3.6%}
 .tag{gap:9px;font:800 13px var(--mono);letter-spacing:.04em}
@@ -60,6 +87,7 @@ code{font: .95em var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 #editor button:hover{color:white;background:#ffffff12}
 #code{position:relative;flex:auto;min-height:128px;margin:0 3px}
 textarea,#paint{background:transparent;white-space:pre-wrap;word-break:break-all;overflow-wrap:anywhere;tab-size:2;font:500 17px/1.7 var(--mono);font-variant-ligatures:none;padding:17px 15px;border:none;position:absolute;inset:0;width:100%;height:100%;margin:0;resize:none;overflow:auto;scrollbar-width:none}
+#code.long{min-height:154px}
 #paint{pointer-events:none;color:#ffdc98}
 #paint span{color:#8df0cb}
 textarea{color:transparent;caret-color:white}
@@ -132,7 +160,7 @@ dialog .row{margin-bottom:10px}
  #intro{top:10%;left:4%}
  .tag{font-size:11px;gap:6px}
  .tag span{padding:4px 6px}
- h2{margin-top:6px;font-size:clamp(24px,5.7vw,33px)}
+ h2{margin-top:6px;font-size:clamp(17px,5.2vw,30px)}
  #nav{gap:5px;top:9%}
  #nav button{height:32px;width:32px;min-height:32px}
  #play{padding:0 14px 16px;margin-top:16px}
@@ -174,14 +202,24 @@ dialog .row{margin-bottom:10px}
   </div>
 </header>
 <section id="view" class="box" aria-labelledby="name">
-  <canvas id="scene" width="480" height="116" aria-hidden="true"></canvas>
-  <div id="intro">
-    <div class="tag"><span id="hole"></span><span id="par"></span></div>
-    <h2 id="name"></h2>
+  <div id="panorama">
+    <canvas id="scene" width="480" height="116" aria-hidden="true"></canvas>
+    <div id="intro">
+      <div class="tag"><span id="hole"></span><span id="par"></span></div>
+      <h2 id="name"></h2>
+    </div>
+    <div class="group" id="nav">
+      <button class="round" id="prev" aria-label="Previous hole"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+      <button class="round" id="next" aria-label="Next hole"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+    </div>
   </div>
-  <div class="group" id="nav">
-    <button class="round" id="prev" aria-label="Previous hole"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
-    <button class="round" id="next" aria-label="Next hole"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+  <div id="courseBar" class="row">
+    <button id="courses" aria-haspopup="dialog" aria-label="Choose course">
+      <svg viewBox="0 0 24 24"><path d="M2 6l6-3 8 3 6-3v15l-6 3-8-3-6 3zM8 3v15m8-12v15"/></svg>
+      <small>Courses</small><span id="courseName"></span>
+      <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <div id="progress"></div>
   </div>
 </section>
 <section class="box" id="play">
@@ -211,7 +249,6 @@ dialog .row{margin-bottom:10px}
   </div>
 </section>
 <footer>
-  <span>ISLAND NINE · SIRRE.AL</span><div id="progress"></div>
   <a class="made-with" href="https://spacefast.com/" aria-label="Made with Spacefast">
     <svg viewBox="0 0 723.7323 59.074" aria-hidden="true">
       <g fill="currentColor" transform="translate(-5.3994 -11.463)">
@@ -234,7 +271,15 @@ dialog .row{margin-bottom:10px}
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
 const bytes = s => new TextEncoder().encode(s).length;
-const course = [
+function makeCourse(name,topic,tune,holes){
+  return {
+    name,topic,tune,
+    holes:holes.map(([name,start,shot,hint,why])=>({name,start,shot,hint,why,par:bytes(shot)})),
+    index:0, best:Array(holes.length).fill(null), drafts:holes.map(h=>h[1])
+  };
+}
+const courses = {
+island:makeCourse('Island Nine','HTML essentials',[523,659,784,1047],[
   ['The Short List','<ul><li>A</li><li>B</li></ul>','<ul><li>A<li>B',
    'What closes the first list item when the next one starts?',
    'A new li closes the previous li. At the end of the fragment, the browser already has both items and the list.'],
@@ -262,7 +307,187 @@ const course = [
   ['The Clubhouse','<b>9</b><p><b>⛳</b></p><table><tbody><tr><td>A</td><td>B</td></tr></tbody></table>','<b>9<p>⛳</b><table><td>A<td>B',
    'Combine the dogleg with the table. Check the parent of the table.',
    'The bold end tag moves the paragraph. The table closes that paragraph and the first cell supplies the row group and row.']
-].map(([name,start,shot,hint,why]) => ({name,start,shot,hint,why,par:bytes(shot)}));
+]),
+back:makeCourse('The Back Nine','Advanced combinations',[392, 494, 587, 740, 659, 784],[
+  ["Plus and Minus", "<button><span>−</span></button><button disabled=\"\">+</button>", "<button><span>−<button disabled>+",
+   "What happens if you start the second button inside the span?",
+   "The second button closes the first button and its span. Writing disabled alone gives the attribute an empty value."],
+  ["Ruby Mountain", "<ruby>山<rp>(</rp><rt>san</rt><rp>)</rp></ruby>", "<ruby>山<rp>(<rt>san<rp>)",
+   "Check which tags end a ruby annotation and which end its parentheses.",
+   "Inside ruby, rt closes the first rp and the next rp closes rt. The fragment can end with both the last rp and ruby open."],
+  ["The Fine Print", "<p title=\"A &amp; B\" class=\"x\">2 &lt; 3 &amp; 4 &gt; 1</p><hr><p></p><hr>", "<p title=\"A & B\"class=x>2 < 3 & 4 > 1<hr><p><hr>",
+   "Keep the spaces in the title. Try deleting the space after its closing quote.",
+   "The parser accepts a new attribute right after a closing quote. A space after & or < keeps it literal here. Each hr closes a paragraph."],
+  ["Round Numbers", "<svg><g><circle r=\"4\"></circle></g></svg><ul><li>1</li><li>2</li></ul>", "<svg><g><circle r=4><ul><li>1<li>2",
+   "Can the start of the list close all three SVG elements?",
+   "The ul start tag takes the parser out of SVG, even with the circle and group open. The next li closes the first item."],
+  ["Out and In", "<dl><dt><i>Out</i></dt><dd><i>36</i></dd><dt><i>In</i></dt><dd><i>35</i></dd></dl><i>71</i>", "<dl><dt><i>Out<dd>36<dt>In<dd>35</dl>71",
+   "Try keeping just the first i. Check the total after the list.",
+   "Each dt or dd closes the previous entry and pops its i. The parser reconstructs i for each new text node, including the total after the list."],
+  ["Missing Two", "<p><s>1</s></p><p><!--2--></p><p><s>3</s>4</p>", "<p><s>1<p><!2><p>3</s>4",
+   "Which punctuation can you delete from the comment? Check whether comments restore formatting.",
+   "The parser treats <!2> as a comment containing 2. It reconstructs s for the text 3 but skips it for the comment. The s end tag stops the formatting before 4."],
+  ["Second Button", "<button><p><i>A</i></p></button><i><button>B</button>C</i>", "<button><p><i>A<button>B</button>C",
+   "Start another button while A is still in italics. Watch where the parser puts the second i.",
+   "The button start tag closes the first button and its contents. The parser reconstructs i before inserting the new button, so both that button and C are inside i."],
+  ["Cell Division", "<table><tbody><tr><td><svg><g></g></svg><p>A</p></td><td><b>B</b></td></tr><tr><td>C</td></tr></tbody></table>", "<table><td><svg><g><p>A<td><b>B<tr><td>C",
+   "Use the paragraph to leave SVG. Can a new row stop B’s formatting from reaching C?",
+   "The first td supplies a row group and row. The p takes the parser out of SVG. The next tr closes the second cell and clears its bold formatting before C."],
+  ["Four Anchors", "<p><a>1<svg><g></g></svg></a></p><ul><li><a>2</a></li><li><a>3</a><a>4</a></li></ul>", "<p><a>1<svg><g><ul><li>2<li>3<a>4",
+   "Try starting anchors only at 1 and 4. Which tag can end both SVG and the paragraph?",
+   "The ul leaves SVG and closes the paragraph. The parser reconstructs the first anchor for 2 and again for 3. A new anchor closes the one around 3."],
+]),
+foster:makeCourse('Foster Island','Tables and foster parenting',[523, 587, 659, 784, 659, 1047],[
+  ["Inside Out", "<div>Out</div><table><tbody><tr><td>In</td></tr></tbody></table>", "<table><div>Out<td>In",
+   "Move the table start tag before the div. Where does the div appear?",
+   "Foster parenting puts the div before the table. The td pops the div and makes the parser insert a row group and a row."],
+  ["Two Columns", "<h2>Par</h2><table><colgroup><col span=\"2\"></colgroup><tbody><tr><th>A</th><th>B</th></tr></tbody></table>", "<table><h2>Par<col span=2><th>A<th>B",
+   "Try opening the heading inside the table. What can a col start tag supply?",
+   "The parser places the heading before the table. The col closes the heading and implies a colgroup. The first th ends the group and supplies a tbody and tr."],
+  ["Two Guests", "<div>A</div><q>B</q><table><tbody><tr><th>C</th><td>D</td></tr></tbody></table>", "<table><div>A<tr><q>B<th>C<td>D",
+   "Keep the tr. Can it separate the two elements before the table?",
+   "The parser puts the div before the table. The tr pops that div, so q becomes its sibling. The th pops q before opening the first cell."],
+  ["Space for B", "<q>A</q> B <table><tbody><tr><td>C</td></tr></tbody></table>", "<table><q>A<tr> B <td>C",
+   "Put both spaces and B together inside the row. Try deleting just B.",
+   "The tr ends the q. A row keeps a run of spaces, but the B makes the parser place the entire run before the table, including both spaces."],
+  ["Three Sections", "<nav>A</nav><table><caption>B</caption><thead><tr><th>C</th></tr></thead><tbody><tr><td>D</td></tr></tbody><tfoot><tr><td>E</td></tr></tfoot></table>", "<table><nav>A<caption>B<thead><th>C<tbody><td>D<tfoot><td>E",
+   "Put nav inside the table. Keep all three section start tags and try removing the rows.",
+   "The caption closes nav, which the parser placed before the table. Each new section ends the caption or previous section. Its first cell supplies a row."],
+  ["Side by Side", "<nav>A</nav><table></table><nav>B</nav><table><tbody><tr><td>C</td></tr></tbody></table>", "<table><nav>A<table><nav>B<td>C",
+   "Try starting the second table before the first one has any cells.",
+   "Starting a table inside the open nav closes that nav and its table. The parser places each nav before its own table."],
+  ["Nested Tables", "<section>Outer</section><table><tbody><tr><td><aside>Inner</aside><table><tbody><tr><td>X</td></tr></tbody></table></td></tr></tbody></table>", "<table><section>Outer<td><table><aside>Inner<td>X",
+   "Start the inner table inside a cell. Which table determines where the aside goes?",
+   "Inside a cell the parser can nest a table. Foster parenting uses the most recent open table, so the aside goes before the inner table and stays inside the outer cell."],
+  ["Before the Cells", "<em>1</em><em>2</em><em>4</em><table><tbody><tr><td>3</td></tr><tr><td>5</td></tr></tbody></table>", "<table><em>1<tr>2<td>3<tr>4<td>5",
+   "Write the digits in order. Put 2 and 4 in rows but outside cells.",
+   "Each row starts with em still active. The parser reconstructs it before the table for 2 and 4. Each cell sets a marker that prevents this reconstruction inside the cell."],
+  ["Final Tally", "<b>A</b><b>C</b><b>E</b><table><caption>B</caption><colgroup><col></colgroup><tbody><tr><td>D</td></tr><tr><th>F</th></tr></tbody></table><b>G</b>", "<table><b>A<caption>B<col>C<td>D<tr>E<th>F</table>G",
+   "Use one b and write A through G in order. Put C just after the col.",
+   "The col ends the caption. C ends the column group and the first td supplies the row. The parser reconstructs bold before the table for C and E, then after the table for G."],
+]),
+adoption:makeCourse('The Adoption Agency','Misnested formatting',[440, 523, 659, 587, 698, 880],[
+  ["A New Anchor", "<a>A<i>B</i></a><i><a>C</a></i>", "<a>A<i>B<a>C",
+   "Start the second anchor before closing the first one. Watch the i.",
+   "The second a makes the parser close the old anchor and pop i. It reconstructs i before inserting the new anchor."],
+  ["Three Styles", "<b><i><u>A</u></i></b><i><u>B</u></i><u>C</u>", "<b><i><u>A</b>B</i>C",
+   "End the styles in the same order you started them.",
+   "Closing b pops all three elements. The parser reconstructs i and u for B. Closing i leaves only u active for C."],
+  ["Same Class", "<b class=\"x\">A</b><h2><b class=\"x\">B</b>C</h2>", "<b class=x>A<h2>B</b>C",
+   "Can the parser copy the class when it moves the heading?",
+   "The adoption agency algorithm moves h2 out of b. It copies b and its class around B inside the heading. C follows the copy."],
+  ["Four to Three", "<p><u><u><u><u>1</u></u></u></u></p><p><u><u><u>2</u></u></u></p>", "<p><u><u><u><u>1<p>2",
+   "Compare the number of underlines before and after the paragraph break.",
+   "The active formatting list keeps at most three matching entries since the last marker. All four u elements stay around 1, but the parser reconstructs only three for 2."],
+  ["Two Paragraphs", "<p><em>1<strong>2</strong></em></p><p><em><strong>3</strong></em><strong>4</strong></p>", "<p><em>1<strong>2<p>3</em>4",
+   "Try ending em just before 4. Which elements will the new paragraph reconstruct?",
+   "The second p pops both styles, and 3 reconstructs both. Ending em pops strong too, but strong stays active and the parser reconstructs it for 4."],
+  ["Span and Bold", "<b><span>A</span></b><section><b>B</b>C</section>", "<b><span>A<section>B</b>C",
+   "Start the section inside span, then end b inside the section.",
+   "The adoption agency algorithm moves the section out of b and wraps B in a new b. The span stays around A because it is absent from the active formatting list."],
+  ["Two Blocks", "<strong>A</strong><div><strong>B</strong><p><strong>C</strong>D</p></div>", "<strong>A<div>B<p>C</strong>D",
+   "Try one strong end tag inside the innermost block.",
+   "The adoption agency algorithm runs twice for the same end tag. First it moves div out of strong, then p out of the new strong. Each block gets a copy around its first letter."],
+  ["Empty Italic", "<b><i>A</i></b><i></i><p><i><b>B</b>C</i>D</p>", "<b><i>A<p>B</b>C</i>D",
+   "End b after B and i after C. Replay the shot to see where the empty i comes from.",
+   "Closing b moves the paragraph into a copy of i and puts B in a new b. Closing i moves the paragraph out again, leaving the copy empty and wrapping B and C in another i."],
+  ["Triple Crossing", "<b><i><u>1</u></i></b><i><u></u></i><u><div><i><b>2</b>3</i>4</div></u>", "<b><i><u>1<div>2</b>3</i>4",
+   "Open all three styles before 1. Let the div start before you close any of them.",
+   "Closing b copies i and u around the div and puts a new b around 2. Closing i moves the div into another u and puts i around 2 and 3. The first copied u is now empty."],
+]),
+foreign:makeCourse('Foreign Territory','SVG and MathML',[370, 554, 740, 831, 1109, 988],[
+  ["Two Circles", "<svg><circle r=\"2\"></circle><circle r=\"4\"></circle></svg>", "<svg><circle r=2 /><circle r=4>",
+   "Check the first radius after you remove the quotes.",
+   "A slash next to the 2 becomes part of the radius. A space separates the slash from the value so it closes the first SVG circle."],
+  ["Map Key", "<svg><g><g><path></path></g></g></svg><aside>Key</aside>", "<svg><g><g><path></svg><aside>Key",
+   "Can one end tag close the whole drawing?",
+   "The SVG end tag closes the path and both groups along with the SVG. Without it, the parser would put aside in the SVG namespace."],
+  ["Hole Number", "<svg><title>Hole<br/>6</title><path></path></svg>", "<svg><title>Hole<br>6</title><path>",
+   "Is the line break an SVG element? Check the namespace of the path too.",
+   "An SVG title is an HTML integration point. Its br is a void HTML element. Closing title returns the parser to SVG for the path."],
+  ["Half a Point", "<math><mfrac><mn>1</mn><mn>2</mn></mfrac></math><p>½</p>", "<math><mfrac><mn>1</mn><mn>2</mn><p>½",
+   "Try starting the paragraph just before and just after the last mn end tag.",
+   "Inside mn the parser would insert an HTML paragraph as a child. Inside mfrac the p start tag closes the fraction and the math element."],
+  ["Score Panel", "<svg><foreignObject><table><tbody><tr><td>Out</td><td>36</td></tr></tbody></table></foreignObject></svg>", "<svg><foreignObject><table><td>Out<td>36",
+   "Which table rules apply inside foreignObject?",
+   "SVG foreignObject lets the parser build an HTML table. The first cell implies a row group and a row. The next cell closes the first."],
+  ["One Symbol", "<math><mi><mglyph></mglyph><b>x</b></mi></math>", "<math><mi><mglyph/><b>x",
+   "Try a slash on mglyph. Check where the bold text goes.",
+   "Inside mi, mglyph stays in MathML and accepts a self-closing slash. The parser uses HTML rules for b, so both elements can be children of mi."],
+  ["Plot Label", "<math><annotation-xml><svg><g></g><path></path></svg></annotation-xml></math><p>Plot</p>", "<math><annotation-xml><svg><g/><path><p>Plot",
+   "Close the empty group, then see how many elements the paragraph closes.",
+   "An svg start tag in annotation-xml starts an SVG subtree. The p start tag closes the path, svg, annotation-xml and math before it starts an HTML paragraph."],
+  ["Pi to 2 Places", "<svg><desc><math><mi>π</mi></math><br/>3.14</desc><circle></circle></svg>", "<svg><desc><math><mi>π</mi><br>3.14</desc><circle>",
+   "Keep the break outside math but inside desc. Which end tag can br replace?",
+   "The mi end tag puts the parser back in math. The br start tag closes math and inserts an HTML break under the SVG description. Closing desc puts the circle in SVG."],
+  ["Seven Tags", "<svg><text>&lt;a&gt;&lt;b&gt;&lt;c&gt;&lt;d&gt;&lt;e&gt;&lt;f&gt;&lt;g&gt;</text></svg>", "<svg><text><![CDATA[<a><b><c><d><e><f><g>",
+   "SVG allows a CDATA section. What if you leave it open at the end of the fragment?",
+   "In SVG, a CDATA section makes all seven tags part of one text node. Its opening delimiter costs nine bytes. The parser keeps the text even if the fragment ends before the closing delimiter."],
+]),
+character:makeCourse('Character Country','References and Unicode',[494, 659, 784, 659, 880, 988],[
+  ["Par Range", "<p>2 &lt; 3 &amp;&amp; 4 &gt; 3</p>", "<p>2 < 3 && 4 > 3",
+   "Which of these symbols can you type directly between spaces?",
+   "A less-than sign before a space stays in the text. Neither ampersand starts a reference here, and a greater-than sign on its own is text."],
+  ["Birdie", "<b>&#x1F426; &#x26F3;</b>", "<b>🐦 ⛳",
+   "Copy the bird and flag from the target. Do they cost the same number of bytes?",
+   "The bird costs four UTF-8 bytes and the golf flag costs three. The space between them costs one."],
+  ["Club Dues", "<p>&#128;9 &#x95; &#xA3;8</p>", "<p>€9 • £8",
+   "Look at the decoded text. HTML treats some numbers as Windows-1252 codes.",
+   "HTML maps numeric references 128 and 149 to the euro sign and the bullet. The pound sign is U+00A3. All three symbols take fewer bytes as text."],
+  ["Tag Name", "<code>&lt;par&gt;</code>", "<code>&ltpar>",
+   "Keep the opening angle bracket as a reference. How short can that reference be?",
+   "A literal less-than sign would start a tag. In text the parser recognizes the short lt reference before par. The greater-than sign needs no reference."],
+  ["Two Cafés", "<p>Caf&#233; Cafe&#769;</p>", "<p>Café Café",
+   "Copy both words from the target. Compare the byte count if you type the same word twice.",
+   "The first é is one code point. The second word ends with e and a combining acute accent. The DOM keeps both sequences as written."],
+  ["One Pass", "<p>&amp;lt; &#38;gt;</p>", "<p>&amplt; &ampgt;",
+   "The target includes the names lt and gt. How often does the browser decode each ampersand?",
+   "In text the parser can end each reference after amp. It keeps the decoded ampersand and reads the remaining letters as text."],
+  ["Practice Notes", "<textarea>&lt;b&gt;Ace&lt;/b&gt; &amp; par</textarea>", "<textarea><b>Ace</b> & par",
+   "Try typing the bold tags directly inside the textarea.",
+   "In textarea the parser recognizes character references and a matching end tag. It treats both b tags as text and keeps the ampersand before a space."],
+  ["One Line Down", "<pre>&#10;&#10;1&#10;2</pre>", "<pre>\n\n1\n2",
+   "Count the line breaks before the 1 in the target. Try pressing Enter once more than that.",
+   "The parser ignores one line feed just after the pre start tag. Two line feeds leave one in the text. Each literal line feed costs one byte."],
+  ["Copy Equals", "<p title=\"&amp;copy=\">&amp;copy=</p>", "<p title=&copy=>&ampcopy=",
+   "Try the same short spelling in the title and the text. Which one turns into a copyright sign?",
+   "In the title, the equals sign stops the parser from decoding the short copy reference. In text that reference would become ©, so encode just the ampersand there."],
+]),
+quirks:makeCourse('The Quirks Course','Quirks mode and legacy tags',[349, 440, 523, 494, 587, 698],[
+  ["Double Break", "<center>A<br></br>B</center>", "<center>A<br><br>B",
+   "Count the line breaks in the target.",
+   "The parser treats a br end tag as another br start tag. Two start tags save a byte and keep both breaks."],
+  ["No Wrap", "<nobr>Front</nobr><nobr>Back</nobr>", "<nobr>Front<nobr>Back",
+   "Try opening another nobr before you close the first.",
+   "When the parser finds a nobr already in scope, the new nobr start tag closes it. The two elements become siblings."],
+  ["Table for Par", "<p>Par<table><tbody><tr><td>4</td></tr></tbody></table></p>", "<p>Par<table><td>4",
+   "Check the parent of the table. This course runs in quirks mode.",
+   "In quirks mode a table start tag leaves the paragraph open. The table stays inside p and the cell implies both tbody and tr."],
+  ["Entry Form", "<form><p>Name</p></form><p>Score</p>", "<form><p>Name</form><p>Score",
+   "Try closing the form while the first paragraph is still open.",
+   "The form end tag removes the form from the stack of open elements. The next p closes the first paragraph and starts a sibling of the form."],
+  ["Gold Type", "<p><font color=\"gold\">1</font></p><p><font color=\"gold\">2</font></p>", "<p><font color=gold>1<p>2",
+   "Can the second number use the first font tag?",
+   "The second p closes the first paragraph and its font element. The parser keeps font on the active formatting list and reconstructs it with the same color for 2."],
+  ["Last Row", "<p>A<table><tbody><tr><td>1</td></tr><tr><td>2</td></tr></tbody></table>B</p><hr>", "<p>A<table><td>1<tr><td>2</table>B<hr>",
+   "Keep B inside the paragraph and outside the table. Which tag starts the second row?",
+   "A tr start tag closes the first cell and row. The table end tag returns to the paragraph, still open in quirks mode. The horizontal rule closes it after B."],
+  ["Two Captions", "<p><table><caption>Out</caption></table><table><caption>In</caption></table></p>", "<p><table><caption>Out</table><table><caption>In",
+   "Can one tag close both the first caption and its table?",
+   "A table start tag inside a caption starts a nested table. Use the table end tag to close both the caption and its table. In quirks mode the paragraph stays open for the second table."],
+  ["Nested Pair", "<p><table><p></p></table><table></table></p>", "<p><table><p><table>",
+   "What happens if you leave both the first table and the inner paragraph open?",
+   "In quirks mode the first table stays inside the outer paragraph. The parser inserts the inner p before that table. The next table start tag closes the inner p and the first table."],
+  ["Bold Finish", "<p><b>A<table><tbody><tr><td>B</td></tr></tbody></table>C</b></p><p><b>D</b></p>", "<p><b>A<table><td>B</table>C<p>D",
+   "Follow the bold text across the table and into the next paragraph. How many b tags do you need?",
+   "In quirks mode the table leaves the paragraph and b open. After C the new p closes both. The parser reconstructs b for D from the active formatting list."],
+]),
+bonus:makeCourse('The Nineteenth Hole','One bonus challenge',[392, 523, 659, 784, 988, 1047, 1319, 1568],[
+  ["One to Nine", "<a><i>1</i></a><i><p><a>2</a><a>3<svg><g></g></svg></a></p><a>4</a><a>5</a><a>7</a><table><tbody><tr><td>6</td></tr><tr><td>8</td></tr></tbody></table><a>9</a></i>", "<a><i>1<p>2<a>3<svg><g><table>4<tr>5<td>6<tr>7<td>8</table>9",
+   "Write 1 through 9 in order. Start anchors at 1 and 3. Which digits belong in rows outside cells?",
+   "The second anchor makes the parser move the paragraph into a copy of i and wrap 2 in a copy of the first anchor. The table ends SVG and the paragraph. The parser reconstructs the second anchor before the table for 4, 5 and 7, then after it for 9."],
+]),
+};
 
 // The course uses a low-resolution canvas so every sprite shares the same pixel grid.
 const ink='#112e39';
@@ -311,23 +536,54 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let W, H=116, tee, cup, flight=null, party=0;
 function landscape(){
   W=small.matches?296:480;
-  tee=Math.round(W*.205);
-  cup=Math.round(W*.79);
-  screenCanvas.width=still.width=W;
-  still.height=H;
-  const c=still.getContext('2d');
+  screenCanvas.width=W;
+  ({tee,cup}=paintLandscape(still,W,courseId,index));
+  draw(0);
+}
+function preview(id){
+  const canvas=element('canvas');
+  canvas.setAttribute('aria-hidden','true');
+  const {cup}=paintLandscape(canvas,480,id,0);
+  const c=canvas.getContext('2d');
+  for(let i=0;i<20;i++)rect(c,cup+i,49+Math.floor(i/3),1,13-2*Math.floor(i/3),'#f9533e');
+  return canvas;
+}
+function paintLandscape(canvas,W,courseId,index){
+  const tee=Math.round(W*.205),cup=Math.round(W*.79);
+  canvas.width=W;
+  canvas.height=H;
+  const c=canvas.getContext('2d');
   const R=(...a)=>rect(c,...a), O=(...a)=>oval(c,...a);
   let seed=4321+index*174;
   const rand=n=>Math.floor((seed=(seed*16807)%2147483647)/2147483647*n);
-  const evening=index>5;
-  const sky=evening?['#ffb7a6','#ffccaa','#ffdba7','#ffedbe']:index>2?
+  const island=courseId==='island', evening=island&&index>5;
+  const islandSky=evening?['#ffb7a6','#ffccaa','#ffdba7','#ffedbe']:index>2?
     ['#9cbcf8','#b4d3ff','#c2e4ff','#e4f4fa']:['#71cef6','#8bdafa','#a4e7fc','#d1f6fb'];
+  const [sky,far,near,sea]={
+    island:[islandSky,
+      evening?['#cb99a2','#a8819d','#f4b3a5']:['#85cedc','#68bace','#a0e1e4'],
+      evening?['#ab828b','#776d8c','#e39d94']:['#55bfb9','#389ba7','#8dd8c7'],
+      evening?['#5bbbca','#429cbb','#337da1']:['#26c4ce','#19b4bd','#119eac']],
+    back:[['#77b9fc','#97d6ff','#bce5ff','#eaf9ff'],['#97b1dd','#5f85bb','#eefaff'],
+      ['#537eb1','#365d8e','#b6e9ff'],['#52c4ee','#2887cf','#265d9a']],
+    foster:[['#62d9cc','#9befd9','#cbfadd','#fffacd'],['#74d6bf','#55b7a8','#a9ebc5'],
+      ['#40b188','#238983','#a9e7a2'],['#40dac7','#1dbda4','#139792']],
+    adoption:[['#ffac89','#ffc09a','#ffda99','#fff3be'],['#eba089','#c66c75','#ffbfa1'],
+      ['#bd7271','#915674','#ffad84'],['#ffb776','#eb8171','#a65877']],
+    foreign:[['#998aeb','#c1acff','#e4bcff','#ffdbec'],['#c28bde','#9162ca','#fad7fa'],
+      ['#7a5cb4','#513d99','#cb90f8'],['#b596ff','#855dd6','#50399c']],
+    character:[['#84dfef','#b6eef8','#f6f5cd','#fff2b1'],['#f9ca66','#ee9549','#ffea95'],
+      ['#b4c85b','#85a249','#e3f979'],['#8cdaa4','#46b6a0','#278890']],
+    quirks:[['#fd97c5','#ffb6d6','#ffd4d4','#fff2d3'],['#ef96c2','#ca7ec1','#ffbcca'],
+      ['#ac79bd','#854db0','#ffabdf'],['#55dbe5','#38a8d7','#6570c9']],
+    bonus:[['#998ecf','#b9a2ea','#fcb1c1','#ffde96'],['#986a97','#755688','#e493a5'],
+      ['#663f7f','#413269','#b26793'],['#e99094','#8859a3','#443379']]
+  }[courseId];
   sky.forEach((color,j)=>R(0,j*18,W,19,color));
-  const sun=W*.686, sy=evening?43:24;
-  O(sun,sy,17,17,evening?'#ffe5a3':'#fff5b5');
-  O(sun,sy,14,14,'#ffdc68');
+  const sun=W*(island ? .686 : .60), sy=evening?43:24;
+  const cream='#fffde7', red='#e94741';
   function cloud(x,y,s){
-    const shadow=evening?'#ffd3b9':'#ceeffd';
+    const shadow=island?(evening?'#ffd3b9':'#ceeffd'):sky[1];
     for(const [dx,dy,r] of [[-16,0,5],[-8,-3,7],[0,-6,10],[10,-3,6],[16,0,4]]){
       O(x+dx*s,y+dy*s,r*s,r*s,shadow);
       O(x+dx*s-1,y+dy*s-2,r*s,r*s,'#fffef0');
@@ -335,11 +591,22 @@ function landscape(){
     R(x-24*s,y+2*s,48*s,2*s,'#fffef0');
     R(x-29*s,y+5*s,35*s,1,'#fffef0');
   }
-  cloud(W*.51,29,1);
-  cloud(W-10,47,2);
-  cloud(W*.30,62,1);
-  cloud(W*.635,46,1);
-  cloud(-4,54,1);
+  if(courseId==='foreign'||courseId==='bonus'){
+    for(let i=0;i<90;i++){
+      const x=rand(W), y=rand(49), size=i%9?1:3;
+      R(x,y,1,size,cream);R(x-(size>>1),y+(size>>1),size,1,cream);
+    }
+  }else{
+    if(island||courseId==='foster'||courseId==='adoption'){
+      O(sun,sy,17,17,evening?'#ffe5a3':'#fff5b5');
+      O(sun,sy,14,14,'#ffdc68');
+    }
+    cloud(W*.51,29,1);
+    cloud(W-10,47,2);
+    cloud(W*.30,62,1);
+    cloud(W*.635,46,1);
+    cloud(-4,54,1);
+  }
   // Each ridge has a sunlit slope, a shaded slope and a forest at the water.
   function ridge(x,y,width,height,colors){
     let walk=0;
@@ -351,12 +618,12 @@ function landscape(){
       const edge=top+Math.round(Math.max(0,-i*.6+rand(4)));
       if(edge<y)R(x+i,edge,1,y-edge,colors[1]);
       if(rand(3)===0)R(x+i,top,1,Math.min(y-top,1+rand(4)),colors[2]);
+      if(courseId==='back'&&top<45)R(x+i,top,1,47-top+rand(6),i<0?'#fff':'#c4ddf8');
     }
   }
-  const far=evening?['#cb99a2','#a8819d','#f4b3a5']:['#85cedc','#68bace','#a0e1e4'];
-  const near=evening?['#ab828b','#776d8c','#e39d94']:['#55bfb9','#389ba7','#8dd8c7'];
   ridge(W*.385,72,51,17,far);
-  ridge(W*.57,72,48,26+rand(9),far);
+  if(courseId==='back')ridge(W*.73,72,67,39,far);
+  ridge(W*.57,72,48,(courseId==='back'?43:26)+rand(9),far);
   ridge(W*.615,72,39,22,far);
   ridge(W*.87,72,50,17,far);
   ridge(W*.51,72,42,19+rand(6),near);
@@ -364,24 +631,109 @@ function landscape(){
   ridge(W*.19,72,40,12,near);
   for(let x=0;x<W;x+=4){
     const y=70+Math.sin(x/18)*1.5;
-    if(Math.abs(x-W*.52)<W*.12||x<W*.26||x>W*.78)O(x,y,4,rand(4)+1,'#248d8c');
+    if(Math.abs(x-W*.52)<W*.12||x<W*.26||x>W*.78)O(x,y,4,rand(4)+1,island?'#248d8c':near[1]);
   }
-  R(0,72,W,44,'#168fae');
-  R(0,73,W,43,evening?'#5bbbca':'#26c4ce');
-  R(0,84,W,32,evening?'#429cbb':'#19b4bd');
-  R(0,99,W,17,evening?'#337da1':'#119eac');
+  R(0,72,W,44,island?'#168fae':near[1]);
+  R(0,73,W,43,sea[0]);
+  R(0,84,W,32,sea[1]);
+  R(0,99,W,17,sea[2]);
+  const glints=island?['#78e5dc','#168ea5','#41ced0','#adf8e7']:[sky[1],sea[2],sea[0],sky[3]];
   for(let i=0;i<200;i++){
     const x=rand(W),y=rand(43)+73;
-    R(x,y,rand(10)+1,1,Math.abs(x-sun)<rand(24)?'#ffefb2':['#78e5dc','#168ea5','#41ced0','#adf8e7'][rand(4)]);
+    R(x,y,rand(10)+1,1,Math.abs(x-sun)<rand(24)?'#ffefb2':glints[rand(4)]);
   }
-  // A little sailboat on the lagoon.
-  const bx=W*(.37+.03*(index%4));
-  R(bx-6,79,14,2,ink);R(bx-4,81,10,1,ink);R(bx,65,1,14,ink);
-  for(let j=0;j<10;j++){
-    R(bx-1-Math.floor(j*.5),68+j,1+Math.floor(j*.5),1,'#fffde7');
-    R(bx+2,69+j,1+Math.floor(j*.36),1,'#ff7953');
+  function house(x,y,w,color){
+    R(x-w,y,2*w,72-y,color);
+    R(x+w-4,y,4,72-y,near[0]);
+    for(let j=0;j<6;j++)R(x-w-2+j,y-j,2*w+4-2*j,1,j?near[1]:ink);
+    for(let i=x-w+2;i<x+w-2;i+=4){
+      for(let j=y+3;j<70;j+=6)R(i,j,2,3,courseId==='bonus'?'#ffeb76':near[1]);
+    }
   }
-  R(bx-8,82,19,1,'#a6ffec');
+  const x=Math.round(W*.686);
+  if(island){
+    const bx=W*(.37+.03*(index%4));
+    R(bx-6,79,14,2,ink);R(bx-4,81,10,1,ink);R(bx,65,1,14,ink);
+    for(let j=0;j<10;j++){
+      R(bx-1-Math.floor(j*.5),68+j,1+Math.floor(j*.5),1,cream);
+      R(bx+2,69+j,1+Math.floor(j*.36),1,'#ff7953');
+    }
+    R(bx-8,82,19,1,'#a6ffec');
+  }else if(courseId==='back'){
+    for(let i=-64;x+i<W;i++)R(x+i,12+i*.19,1,1,ink);
+    R(x-3,11,7,3,ink);R(x,13,2,5,ink);
+    R(x-12,18,25,16,ink);R(x-10,16,21,20,ink);R(x-11,19,23,14,red);
+    R(x-9,17,19,2,'#ff8959');R(x-9,33,19,2,'#b32844');
+    for(let i=-10;i<10;i+=7){
+      R(x+i,20,6,8,ink);R(x+i+1,21,5,6,'#81d9ff');R(x+i+1,21,2,4,cream);
+    }
+  }else if(courseId==='foster'){
+    O(x,73,27,4,near[1]);O(x,71,19,4,'#52bf6b');
+    house(x+10,63,8,cream);
+    for(let j=0;j<28;j++){
+      const w=4+Math.floor(j/9);
+      R(x-w,44+j,2*w+1,1,j%12<6?cream:red);
+      R(x+w-1,44+j,2,1,j%12<6?'#93bfd0':'#ae3142');
+    }
+    R(x-6,43,13,2,ink);R(x-4,37,9,6,ink);R(x-2,38,5,5,'#ffed78');
+    for(let j=0;j<6;j++)R(x-j,32+j,2*j+1,1,red);
+    for(let j=0;j<3;j++)R(x-1,47+j*10,3,4,ink);
+  }else if(courseId==='adoption'){
+    for(let i=0;i<W;i+=13)house(i,61+rand(6),7,sky[rand(4)]);
+    house(x-14,54,10,'#ff9b67');house(x+13,55,9,cream);house(x,39,7,'#ffc571');
+    for(let j=0;j<9;j++)R(x-j,29+j,2*j+1,1,near[1]);
+    O(x,47,6,6,near[1]);O(x,47,5,5,cream);
+    R(x,43,1,5,ink);R(x,47,4,1,ink);
+  }else if(courseId==='foreign'){
+    O(x-49,13,5,5,'#91f3ed');O(x-51,12,4,4,'#dbffde');
+    function ring(side,color){
+      for(let i=-31;i<=31;i++)R(x+i,22-i*.33+side*Math.sqrt(31*31-i*i)*.21,1,3,color);
+    }
+    ring(-1,'#ffb8de');
+    O(x,22,18,18,'#9349af');O(x-2,20,16,16,'#fb719d');
+    O(x-5,16,12,11,'#ffae89');O(x-8,12,7,5,'#ffda95');
+    ring(1,cream);
+  }else if(courseId==='character'){
+    R(x-4,32,1,10,ink);R(x+4,32,1,10,ink);R(x-5,41,11,5,'#914851');
+    R(x-4,42,7,3,'#ea903e');
+    O(x,21,15,15,red);O(x,21,12,15,'#ffae39');O(x,21,9,15,cream);
+    [12,18,20,8,21,18,13].forEach((row,j)=>{
+      for(let i=0;i<5;i++)if(row&(16>>i))R(x-5+i*2,14+j*2,2,2,ink);
+    });
+  }else if(courseId==='quirks'){
+    for(let j=0;j<24;j++){
+      R(x-j*.5,48+j,3,1,ink);R(x+j*.5,48+j,3,1,ink);
+    }
+    for(let i=0;i<144;i++){
+      const a=i*Math.PI/72;
+      R(x+21*Math.cos(a),46+21*Math.sin(a),2,2,near[1]);
+      if(i%12===0){
+        for(let r=0;r<21;r++)R(x+r*Math.cos(a),46+r*Math.sin(a),1,1,cream);
+      }
+    }
+    for(let i=0;i<12;i++){
+      const dx=x+21*Math.cos(i*Math.PI/6),dy=46+21*Math.sin(i*Math.PI/6);
+      R(dx-3,dy-1,7,6,ink);R(dx-2,dy,5,4,[red,'#39dcda','#ffdf56'][i%3]);
+    }
+    O(x,46,5,5,cream);O(x,46,3,3,red);
+    R(x-32,72,64,2,ink);
+    for(let i=-30;i<=30;i+=10)R(x+i,74,2,5,ink);
+  }else if(courseId==='bonus'){
+    for(const [cx,cy,r,color] of [[x-60,18,13,cream],[x-16,21,19,'#ffdf5e'],[x+17,20,9,'#8affcc']]){
+      for(let i=0;i<14;i++){
+        const a=i*Math.PI/7;
+        for(let j=5;j<=r;j+=2)R(cx+j*Math.cos(a),cy+j*Math.sin(a),2,2,j===r?cream:color);
+      }
+    }
+    house(x,58,29,near[0]);house(x,50,12,far[1]);
+    R(x-5,62,10,10,ink);R(x,33,1,12,ink);
+    for(let j=0;j<10;j++)R(x+1+j,33+j*.3,1,7-2*Math.floor(j*.3),red);
+  }
+  if(!island){
+    c.globalAlpha=.27;
+    for(let j=0;j<13;j+=2)c.drawImage(c.canvas,0,71-j,W,1,rand(7)-3,79+j,W,1);
+    c.globalAlpha=1;
+  }
   function shore(side){
     const end=side===1?tee+29:W-cup+35;
     for(let i=0;i<=end;i++){
@@ -428,8 +780,25 @@ function landscape(){
     }
   }
   bushes(0,89,13);bushes(W-8,84,15);
-  palm(W-21,88,30+rand(9),-1);
-  if(!small.matches)palm(9,95,18,1);
+  if(island||courseId==='foster'||courseId==='bonus'){
+    palm(W-21,88,30+rand(9),-1);
+    if(W===480)palm(9,95,18,1);
+  }else{
+    for(const [cx,h] of [[6,26],[19,18],[W-31,26],[W-17,39],[W-5,31]]){
+      R(cx-2,85-h,4,h,ink);
+      if(courseId==='back'){
+        for(let j=0;j<3;j++){
+          for(let i=0;i<15;i++){
+            R(cx-i*.7,85-h+j*7+i,i+1,1,'#146662');
+            R(cx,85-h+j*7+i,Math.ceil(i*.7),1,'#123f48');
+          }
+        }
+      }else{
+        const r=courseId==='character'?6:11;
+        O(cx,85-h,r,12,near[1]);O(cx-1,83-h,r-1,10,near[0]);O(cx-3,78-h,r-4,5,far[2]);
+      }
+    }
+  }
   for(let i=0;i<3;i++){
     bushes(13+i*10,91,7);
     bushes(W-14-i*8,86,7);
@@ -442,7 +811,7 @@ function landscape(){
   O(cup,86,6,1,ink);
   R(cup-1,49,2,37,ink);R(cup,50,1,35,'#fffde5');
   R(tee-1,87,2,5,'#fb6037');R(tee-2,87,4,1,ink);
-  draw(0);
+  return {tee,cup};
 }
 function draw(ms){
   const c=screenCanvas.getContext('2d');
@@ -454,6 +823,14 @@ function draw(ms){
     R(cup+i,y+1,1,11,'#f9533e');
     R(cup+i,y+1,1,2,'#ff9670');
     if(i===0)R(cup,y,1,13,ink);
+  }
+  if(courseId==='back'||courseId==='foster'){
+    const snow=courseId==='back';
+    for(let j=0;j<52;j++){
+      const y=(j*37+ms/(snow?55:9))%H;
+      const x=(j*83+W-y*.24)%W;
+      if(x>W*.48||y>60)R(x,y,1,snow?1:4,snow?'#fff':'#ddfff799');
+    }
   }
   for(let j=0;j<3;j++){
     const x=W*.545+j*12+Math.sin(ms/2800)*3;
@@ -497,28 +874,54 @@ function animate(now){
 }
 
 const input=$('html');
-const storageKey='dom-golf-island-nine-v1';
-const best=Array(course.length).fill(null);
-const drafts=course.map(h=>h.start);
-let index=0, sound=false, audio, target, match, delta, busy=false, saved=true;
-function parse(source){
-  const div=document.implementation.createHTMLDocument('').createElement('div');
+const storageKey='dom-golf-courses-v1';
+let courseId='island', course, best, drafts, index;
+let sound=false, audio, target, match, delta, busy=false, saved=true;
+const standards=document.implementation.createHTMLDocument('');
+// WebKit needs a token before it selects quirks mode for a missing doctype.
+const quirks=new DOMParser().parseFromString('<body>', 'text/html');
+function parse(source,id=courseId){
+  const div=(id==='quirks'?quirks:standards).createElement('div');
   div.innerHTML=source;
   return div;
 }
-try{
-  const data=JSON.parse(localStorage.getItem(storageKey));
-  if(data){
-    course.forEach((h,i)=>{
-      const shot=data.best?.[i];
-      if(typeof shot==='string'&&bytes(shot)<=h.par&&parse(h.start).isEqualNode(parse(shot)))best[i]=drafts[i]=shot;
-    });
-    sound=data.sound===true;
-    if(Number.isInteger(data.index)&&course[data.index])index=data.index;
+function restore(){
+  let data=JSON.parse(localStorage.getItem(storageKey));
+  if(!data){
+    const legacy=JSON.parse(localStorage.getItem('dom-golf-island-nine-v1'));
+    data={sound:legacy?.sound,rounds:{island:legacy}};
   }
-}catch{saved=false}
+  if(Object.hasOwn(courses,data.active))courseId=data.active;
+  sound=data.sound===true;
+  for(const [id,c] of Object.entries(courses)){
+    const round=data.rounds?.[id];
+    if(!round)continue;
+    if(Number.isInteger(round.index)&&c.holes[round.index])c.index=round.index;
+    c.holes.forEach((h,i)=>{
+      const shot=round.best?.[i];
+      if(typeof shot==='string'&&bytes(shot)<=h.par&&parse(h.start,id).isEqualNode(parse(shot,id))){
+        c.best[i]=c.drafts[i]=shot;
+      }
+    });
+  }
+}
 function save(){
-  try{localStorage.setItem(storageKey,JSON.stringify({best,index,sound}))}catch{saved=false}
+  if(!saved)return;
+  const rounds={};
+  for(const [id,c] of Object.entries(courses))rounds[id]={index:c.index,best:c.best};
+  try{localStorage.setItem(storageKey,JSON.stringify({active:courseId,sound,rounds}))}catch{saved=false}
+}
+function selectCourse(id){
+  courseId=id;
+  const c=courses[id];
+  course=c.holes;
+  best=c.best;
+  drafts=c.drafts;
+  $('courseName').textContent=c.name;
+  $('courses').setAttribute('aria-label','Courses, '+c.name);
+  document.title='DOM Golf · '+c.name;
+  $('nav').hidden=course.length===1;
+  loadHole(c.index);
 }
 function element(tag,text,cls){
   const node=document.createElement(tag);
@@ -537,7 +940,9 @@ function treeLines(root){
       if(tag){
         label=node.localName;
         for(const attr of node.attributes)label+=' '+attr.name+'='+JSON.stringify(attr.value);
-        if(node.namespaceURI==='http://www.w3.org/2000/svg'&&node.parentElement?.namespaceURI!==node.namespaceURI)label+=' (SVG)';
+        if(node.parentElement?.namespaceURI!==node.namespaceURI){
+          label+=' ('+({ 'http://www.w3.org/2000/svg':'SVG', 'http://www.w3.org/1998/Math/MathML':'MathML' }[node.namespaceURI]||'HTML')+')';
+        }
       }else if(node.nodeType===8)label='<!--'+node.data+'-->';
       else label=JSON.stringify(node.data);
       rows.push({branch,tag,label,ns:node.namespaceURI});
@@ -588,15 +993,17 @@ input.oninput=update;
 input.onscroll=sync;
 function progress(){
   const count=best.filter(Boolean).length;
-  $('progress').replaceChildren(...best.map((shot,i)=>element('i',undefined,(shot?'done ':'')+(i===index?'here':''))),element('span',count+'/9'));
-  $('progress').setAttribute('aria-label',count+' of 9 holes complete');
+  $('progress').replaceChildren(...best.map((shot,i)=>element('i',undefined,(shot?'done ':'')+(i===index?'here':''))),element('span',count+'/'+course.length));
+  $('progress').setAttribute('aria-label',count+' of '+course.length+' complete');
 }
 function loadHole(i){
   if(busy)return;
   index=(i+course.length)%course.length;
+  courses[courseId].index=index;
   const h=course[index];
   target=parse(h.start);
-  $('hole').textContent='HOLE '+pad(index+1)+' / 09';
+  $('code').classList.toggle('long',h.start.length>110);
+  $('hole').textContent='HOLE '+pad(index+1)+' / '+pad(course.length);
   $('par').textContent='PAR '+h.par+' B';
   $('name').textContent=h.name;
   $('tip').textContent=h.hint;
@@ -647,7 +1054,7 @@ function play(notes){
 }
 $('sound').onclick=()=>{
   sound=!sound;
-  soundIcon();save();play([523,784]);
+  soundIcon();save();play(courses[courseId].tune);
 };
 function action(name,fn,cls){
   const btn=element('button',name,cls);
@@ -658,6 +1065,7 @@ function popup(title,...children){
   $('title').textContent=title;
   $('content').replaceChildren(...children);
   if(!$('modal').open)$('modal').showModal();
+  $('modal').scrollTop=0;
 }
 const closeModal=()=>$('modal').close();
 let replayTimer;
@@ -725,8 +1133,30 @@ $('help').onclick=()=>popup('How to play',
   element('p','Each hole starts with HTML that builds the target DOM. Edit it until you reach par or better, then swing.'),
   element('p','One UTF-8 byte counts as one stroke. Spaces and line breaks count too. Your browser parses the fragment inside a div. Every node has to match, including text, attributes and namespaces.'),
   element('p','Try removing an end tag. If the tree changes, compare the highlighted rows. Hint explains one rule, and Reset restores the original HTML.'),
+  element('p','Choose a course below the landscape. The Quirks Course parses fragments in a document without a doctype. The other courses use standards mode.'),
   element('p','Use the arrows or scorecard to jump between holes. Press Ctrl or ⌘ with Enter to swing. '+(saved?'This browser keeps your best shots locally.':'Scores are available for this session only.')),
   action('Play',closeModal,'solid primary'));
+function chooseCourse(){
+  const grid=element('div',undefined,'catalog');
+  let completed=0, total=0;
+  for(const [id,c] of Object.entries(courses)){
+    const done=c.best.filter(Boolean).length;
+    completed+=done;
+    total+=c.holes.length;
+    const button=action('',()=>{
+      closeModal();
+      selectCourse(id);
+      play(c.tune);
+    },'destination');
+    button.setAttribute('aria-current',String(id===courseId));
+    const name=element('strong',c.name,'row');
+    name.append(element('span',(done===c.holes.length?'✓ ':'')+done+'/'+c.holes.length,'tally'));
+    button.append(preview(id),name,element('small',c.topic));
+    grid.append(button);
+  }
+  popup('Courses',element('p',completed+' of '+total+' holes complete','eyebrow'),grid);
+}
+$('courses').onclick=chooseCourse;
 function scorecard(){
   const done=best.filter(Boolean).length;
   const total=best.reduce((n,s)=>n+(s?bytes(s):0),0);
@@ -736,17 +1166,20 @@ function scorecard(){
     b.append(element('span',pad(i+1)+'  '+h.name),element('span',(best[i]?bytes(best[i]):'·')+' / '+h.par+' B'+(best[i]?' ✓':'')));
     return b;
   });
-  const summary=done===9?'Island Nine complete! '+total+' bytes.':done+' of 9 complete. Best score / par in bytes.';
+  const name=courses[courseId].name;
+  const complete=done===course.length;
+  const summary=complete?name+' complete! '+total+' bytes.':name+' · '+done+' of '+course.length+' complete. Best score / par in bytes.';
   popup('Scorecard',element('p',summary,'eyebrow'),...rows);
   if(!saved)$('content').append(element('p','Scores will reset when you close this page.'));
-  if(done===9){
-    const text='DOM Golf · Island Nine\n'+best.map((s,i)=>pad(i+1)+'  '+bytes(s)+' / '+course[i].par+' B').join('\n')+'\nTotal '+total+' bytes';
+  if(complete){
+    const text='DOM Golf · '+name+'\n'+best.map((s,i)=>pad(i+1)+'  '+bytes(s)+' / '+course[i].par+' B').join('\n')+'\nTotal '+total+' bytes';
     const copy=action('Copy score',async()=>{
       try{await navigator.clipboard.writeText(text);copy.textContent='Copied!'}
       catch{copy.replaceWith(element('code',text))}
     },'solid primary');
     $('content').append(copy);
   }
+  $('content').append(action('Choose course',chooseCourse));
 }
 $('scores').onclick=scorecard;
 function win(){
@@ -761,6 +1194,7 @@ function win(){
     element('p','Hole '+pad(index+1)+' · '+bytes(input.value)+' bytes · Par '+h.par,'eyebrow'),
     element('code',input.value),element('p',h.why),
     action(finished?'View scorecard':'Next hole →',finished?scorecard:()=>{closeModal();loadHole(next)},'solid primary'),
+    ...(finished?[action('Choose course',chooseCourse)]:[]),
     action('Replay this shot',()=>replay(input.value,true)),
     action('Keep trimming',closeModal));
 }
@@ -779,7 +1213,7 @@ async function swing(){
     await delay(930);
   }
   if(success){
-    play([523,659,784,1047]);
+    play(courses[courseId].tune);
     if(flight)party=performance.now()+700;
   }else{
     play([294,196]);
@@ -804,8 +1238,9 @@ document.addEventListener('keydown',e=>{
   }
 });
 small.onchange=()=>{if(!busy)landscape()};
+try{restore()}catch{saved=false}
 soundIcon();
-loadHole(index);
+selectCourse(courseId);
 requestAnimationFrame(animate);
 </script>
 </html>
