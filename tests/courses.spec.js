@@ -85,8 +85,34 @@ test('preserves legacy shots, rejects incorrect ones and keeps separate drafts',
   await page.reload();
   await expect(page.locator('#courseName')).toHaveText('Foster Island');
   await expect(page.locator('#hole')).toHaveText('HOLE 02 / 09');
+  await expect(page.locator('#html')).toHaveValue('foster draft');
   await choose(page, 'Island Nine');
+  await expect(page.locator('#html')).toHaveValue('island draft');
+  await expect(page.locator('#progress')).toHaveText('1/9');
+  await page.getByRole('button', { name: 'Restore best shot' }).click();
   await expect(page.locator('#html')).toHaveValue('<UL><li>A<LI>B');
+  await page.reload();
+  await expect(page.locator('#html')).toHaveValue('<UL><li>A<LI>B');
+});
+
+test('reopens the active hole with blank, unfinished and reset drafts intact', async ({ page, context }) => {
+  await page.goto(url);
+  const start = await page.locator('#html').inputValue();
+  await page.locator('#html').fill('');
+  await page.locator('#next').click();
+  const draft = '<p>🏝\nunfinished';
+  await page.locator('#html').fill(draft);
+  await page.close();
+  const reopened = await context.newPage();
+  await reopened.goto(url);
+  await expect(reopened.locator('#hole')).toHaveText('HOLE 02 / 09');
+  await expect(reopened.locator('#html')).toHaveValue(draft);
+  await expect(reopened.locator('#progress')).toHaveText('0/9');
+  await reopened.locator('#prev').click();
+  await expect(reopened.locator('#html')).toHaveValue('');
+  await reopened.locator('#reset').click();
+  await reopened.reload();
+  await expect(reopened.locator('#html')).toHaveValue(start);
 });
 
 test('replay uses the selected document mode', async ({ page }) => {

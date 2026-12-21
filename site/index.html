@@ -95,6 +95,7 @@ textarea:focus-visible{outline:2px solid #6cc8bc;outline-offset:-3px;border-radi
 textarea::selection{background:#5682ab85}
 @media (forced-colors:active){#paint{display:none}textarea{color:CanvasText}}
 #meter{padding:10px 18px 13px;font:600 14px var(--mono);color:#ccdedf}
+#editor #best{color:#a4ef95;margin:0 auto 10px;text-decoration:underline}
 #delta{color:#ffce88}
 #delta.good{color:#a4ef95}
 #trees{background:#f4f8ef;border:1.5px solid var(--line)}
@@ -237,6 +238,7 @@ dialog .row{margin-bottom:10px}
       </div></div>
       <div id="code"><pre id="paint" aria-hidden="true"></pre><textarea id="html" maxlength="512" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="feedback"></textarea></div>
       <div class="row" id="meter"><span id="bytes"></span><span id="delta"></span></div>
+      <button id="best" hidden>Restore best shot</button>
     </div>
     <div id="trees">
       <div class="bar"><span class="group"><svg viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/></svg>Target DOM</span><span class="status"><svg viewBox="0 0 24 24"><path id="mark"/></svg><span id="match"></span></span></div>
@@ -902,13 +904,18 @@ function restore(){
       if(typeof shot==='string'&&bytes(shot)<=h.par&&parse(h.start,id).isEqualNode(parse(shot,id))){
         c.best[i]=c.drafts[i]=shot;
       }
+      const draft=round.drafts?.[i];
+      if(Array.isArray(round.drafts)&&typeof draft==='string'&&draft.length<=input.maxLength)c.drafts[i]=draft;
     });
   }
 }
 function save(){
   if(!saved)return;
   const rounds={};
-  for(const [id,c] of Object.entries(courses))rounds[id]={index:c.index,best:c.best};
+  for(const [id,c] of Object.entries(courses)){
+    const edits=c.drafts.map((s,i)=>s===(c.best[i]??c.holes[i].start)?null:s);
+    rounds[id]={index:c.index,best:c.best,drafts:edits};
+  }
   try{localStorage.setItem(storageKey,JSON.stringify({active:courseId,sound,rounds}))}catch{saved=false}
 }
 function selectCourse(id){
@@ -968,7 +975,9 @@ function tree(rows,other,title){
 function update(){
   const source=input.value, n=bytes(source);
   $('replay').disabled=!source;
+  $('best').hidden=!best[index]||best[index]===source;
   drafts[index]=source;
+  save();
   const actual=parse(source);
   match=target.isEqualNode(actual);
   delta=n-course[index].par;
@@ -1015,15 +1024,16 @@ function loadHole(i){
   progress();
   landscape();
   update();
-  save();
 }
 $('prev').onclick=()=>loadHole(index-1);
 $('next').onclick=()=>loadHole(index+1);
-$('reset').onclick=()=>{
-  input.value=course[index].start;
+function edit(source){
+  input.value=source;
   update();
   input.focus();
-};
+}
+$('reset').onclick=()=>edit(course[index].start);
+$('best').onclick=()=>edit(best[index]);
 $('hint').onclick=()=>{
   $('clue').hidden=!$('clue').hidden;
   $('hint').setAttribute('aria-expanded',String(!$('clue').hidden));
@@ -1134,7 +1144,7 @@ $('help').onclick=()=>popup('How to play',
   element('p','One UTF-8 byte counts as one stroke. Spaces and line breaks count too. Your browser parses the fragment inside a div. Every node has to match, including text, attributes and namespaces.'),
   element('p','Try removing an end tag. If the tree changes, compare the highlighted rows. Hint explains one rule, and Reset restores the original HTML.'),
   element('p','Choose a course below the landscape. The Quirks Course parses fragments in a document without a doctype. The other courses use standards mode.'),
-  element('p','Use the arrows or scorecard to jump between holes. Press Ctrl or ⌘ with Enter to swing. '+(saved?'This browser keeps your best shots locally.':'Scores are available for this session only.')),
+  element('p','Use the arrows or scorecard to jump between holes. Press Ctrl or ⌘ with Enter to swing. '+(saved?'This browser saves edits and best shots on this site. Restore best shot replaces the current edit.':'Edits and scores are available for this session only.')),
   action('Play',closeModal,'solid primary'));
 function chooseCourse(){
   const grid=element('div',undefined,'catalog');
@@ -1185,6 +1195,7 @@ $('scores').onclick=scorecard;
 function win(){
   const h=course[index];
   if(!best[index]||bytes(input.value)<bytes(best[index]))best[index]=input.value;
+  $('best').hidden=best[index]===input.value;
   save();
   progress();
   let next=(index+1)%course.length;

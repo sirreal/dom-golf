@@ -1,6 +1,10 @@
 # DOM Golf
 
-Play 64 holes of HTML golf. Trim each HTML fragment without changing the DOM it produces. Your score is the fragment's UTF-8 byte count. Select the course name below the landscape to switch courses. Your browser saves your best shots and last hole on each course, including any earlier Island Nine scores.
+Play 64 holes of HTML golf. Trim each HTML fragment without changing the DOM it produces. Your score is the fragment's UTF-8 byte count. Select the course name below the landscape to switch courses.
+
+The game saves your edits, best shots and last hole on each course in local storage. It imports earlier Island Nine scores. Reopen the same site in the same browser profile to continue. Changing domains or clearing site data starts a separate game. If storage is blocked, progress lasts until you leave the page.
+
+**Reset** returns to the starting HTML. **Restore best shot** replaces an edit with your shortest successful shot for that hole.
 
 | Course | Holes | Focus |
 | --- | ---: | --- |
