@@ -12,6 +12,11 @@ test('plays all nine holes and verifies replay, scoring, and layout', async ({ p
     if (r.url() !== process.env.DOM_GOLF_URL && !r.url().startsWith('file:')) requests.push(r.url());
   });
   await page.goto(process.env.DOM_GOLF_URL || pathToFileURL(path.join(__dirname, '../site/index.html')).href);
+  const footer = page.locator('footer');
+  await expect(footer.getByRole('link', { name: 'sirre.al' })).toBeVisible();
+  await expect(footer.getByRole('link', { name: 'sirre.al' })).toHaveAttribute('href', 'https://sirre.al/');
+  await expect(footer.getByRole('link', { name: 'GitHub' })).toBeVisible();
+  await expect(footer.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/sirreal/dom-golf');
   await expect(page.getByRole('link', { name: 'Made with Spacefast' })).toHaveAttribute('href', 'https://spacefast.com/');
   const read = id => page.locator('#' + id).innerText();
   const click = id => page.locator('#' + id).click();

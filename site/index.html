@@ -10,7 +10,7 @@
 body{margin:0;background:radial-gradient(#c7d9cc .85px,transparent 1px) 50% 0/16px 16px,#eff5e9;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
 main{width:min(984px,93%);margin:clamp(20px,4vh,54px) auto}
 header,.row,button,.bar,.group,footer,.tag,.status,.actions{display:flex;align-items:center}
-header,.bar,.row,.actions,footer{justify-content:space-between;gap:12px}
+header,.bar,.row,.actions{justify-content:space-between;gap:12px}
 header{margin-bottom:22px}
 .group{gap:10px}
 button{justify-content:center;gap:8px;cursor:pointer;color:inherit;font:inherit;font-weight:680;font-size:14px;border:0;border-radius:9px;background:transparent;min-height:38px;padding:6px 11px;white-space:nowrap;touch-action:manipulation}
@@ -117,11 +117,10 @@ textarea::selection{background:#5682ab85}
 #swing:hover,.primary:hover{background:#acf34b}
 #swing svg{width:23px;height:23px}
 kbd{font:600 12px var(--mono);border:1px solid #234c4780;border-radius:5px;padding:2px 5px}
-footer{margin:23px 1px 0;color:#526c62;font:600 12px var(--mono);letter-spacing:.04em}
-footer{display:grid;grid-template-columns:1fr auto}
-.made-with{grid-column:1/-1;justify-self:center;color:inherit}
+footer{margin:23px 1px 0;color:#526c62;font:600 12px var(--mono);letter-spacing:.04em;justify-content:center;flex-wrap:wrap;gap:16px}
+footer a{color:inherit}
 .made-with svg{display:block;width:196px;height:auto;stroke:none}
-.made-with:focus-visible{outline:3px solid #0984bf;outline-offset:4px}
+footer a:focus-visible{outline:3px solid #0984bf;outline-offset:4px}
 #progress{display:flex;gap:6px;align-items:center}
 #progress i{width:13px;height:8px;border-radius:2px;background:#d0dbcd}
 #progress .done{background:#078664}
@@ -185,7 +184,7 @@ dialog:has(#card){width:min(94%,560px)}
  .actions{margin-top:13px}
  #swing{padding:7px 14px}
  kbd,header button span{display:none}
- footer{font-size:10px;letter-spacing:0}
+ footer{letter-spacing:0}
  #progress{gap:4px}
  #progress i{width:9px}
 }
@@ -261,6 +260,8 @@ dialog:has(#card){width:min(94%,560px)}
   </div>
 </section>
 <footer>
+  <a href="https://sirre.al/">sirre.al</a>
+  <a href="https://github.com/sirreal/dom-golf">GitHub</a>
   <a class="made-with" href="https://spacefast.com/" aria-label="Made with Spacefast">
     <svg viewBox="0 0 723.7323 59.074" aria-hidden="true">
       <g fill="currentColor" transform="translate(-5.3994 -11.463)">
