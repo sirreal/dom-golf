@@ -45,6 +45,11 @@ for (const name of names.slice(1)) {
     await page.getByRole('button', { name: 'View scorecard' }).click();
     await expect(page.locator('#content .eyebrow')).toContainText(name + ' complete!');
     await expect(page.locator('.winner')).toHaveCount(holes);
+    await expect(page.getByRole('button', { name: 'Copy score' })).toBeVisible();
+    await page.getByRole('button', { name: 'Share scorecard' }).click();
+    await expect(page.getByRole('button', { name: 'Save PNG' })).toBeEnabled();
+    await expect(page.locator('#card')).toHaveAccessibleName(new RegExp(name + ' · ' + holes + ' of ' + holes + ' complete'));
+    await page.getByRole('button', { name: 'Back to scorecard' }).click();
     await page.getByRole('button', { name: 'Choose course', exact: true }).click();
     await expect(page.locator('.catalog button')).toHaveCount(8);
     await expect(page.locator('#content .eyebrow')).toHaveText(holes + ' of 64 holes complete');

@@ -21,6 +21,12 @@ Each hole compares the DOM of two fragments parsed inside a detached `div`. The 
 
 Open `site/index.html` to play offline. Spacefast publishes the `site/` directory using the settings in `sf.jsonc`.
 
+## Scorecards
+
+After your first successful shot, open **Scorecard → Share scorecard**. Add an optional player name and save the PNG, or share it directly in browsers that support file sharing. The card shows your best score for each hole. Totals and par cover the holes you completed. **Copy score** copies a completed course as text.
+
+The game creates the image locally. It excludes solutions and does not save the player name. The embedded handwriting font is [Caveat](https://github.com/googlefonts/caveat) from `@fontsource/caveat` 5.3.1 (`caveat-latin-600-normal.woff2`), licensed under the [SIL Open Font License](site/Caveat-OFL.txt).
+
 ## Tests
 
 Run `npm ci` and `npm test` from `tests/`. The tests use installed Chrome by default. Set `BROWSER` to `firefox` or `webkit` to use a Playwright browser, or set `BROWSER_PATH` to select an executable.
