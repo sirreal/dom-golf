@@ -29,7 +29,9 @@ The game creates the image locally. It excludes solutions and does not save the 
 
 ## Link previews
 
-The Open Graph image and favicon are static files. After changing the logo, Island Nine landscape or tagline, run `npm ci` and `node share.js` from `tests/` to redraw both with installed Chrome. The game runs offline without either file.
+The four-second Open Graph video shows a shot on Island Nine. Its first frame is the PNG preview. Playing the game never loads either file.
+
+After changing the logo, Island Nine landscape or tagline, run `npm ci` and `node share.js` from `tests/` to regenerate the PNG, MP4 and favicon. The script requires Chrome and FFmpeg with the `libx264` encoder.
 
 ## Tests
 

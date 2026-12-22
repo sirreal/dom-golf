@@ -19,6 +19,13 @@ test('provides search and sharing metadata without JavaScript', async ({ page, r
   expect(meta['og:description']).toBe(meta.description);
   expect(meta['og:image']).toBe(canonical + 'dom-golf.png');
   expect(meta['og:image:alt']).toContain('DOM Golf');
+  const slogan = await page.locator('#brief p').textContent();
+  expect(meta['og:image:alt']).toContain(slogan);
+  expect(meta['og:description']).toContain(slogan);
+  expect(meta['og:video']).toBe(canonical + 'dom-golf.mp4');
+  expect(meta['og:video:type']).toBe('video/mp4');
+  expect(meta['og:video:width']).toBe(meta['og:image:width']);
+  expect(meta['og:video:height']).toBe(meta['og:image:height']);
   expect(meta['twitter:card']).toBe('summary_large_image');
   const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
   expect(schema).toMatchObject({ '@type': 'WebSite', name: 'DOM Golf', url: canonical });
@@ -34,6 +41,10 @@ test('provides search and sharing metadata without JavaScript', async ({ page, r
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([width, height]);
   }
   checkPNG(await asset('dom-golf.png'), Number(meta['og:image:width']), Number(meta['og:image:height']));
+  const video = await asset('dom-golf.mp4');
+  expect(video.toString('ascii', 4, 8)).toBe('ftyp');
+  expect(video.indexOf('moov')).toBeGreaterThan(0);
+  expect(video.indexOf('mdat')).toBeGreaterThan(video.indexOf('moov'));
   const icon = page.locator('link[rel="icon"]');
   await expect(icon).toHaveAttribute('sizes', '96x96');
   await expect(icon).toHaveAttribute('href', 'favicon.ico');
