@@ -159,6 +159,32 @@ test('reopens the active hole with blank, unfinished and reset drafts intact', a
   await expect(reopened.locator('#html')).toHaveValue(start);
 });
 
+test('a later sibling does not change earlier rows in the diagram or replay', async ({ page }) => {
+  await page.goto(url);
+  await choose(page, 'Foster Island');
+  await page.locator('#next').click();
+  await page.locator('#next').click();
+  await expect(page.locator('#name')).toHaveText('Two Guests');
+  const editor = page.locator('#html');
+  const start = await editor.inputValue();
+  await editor.fill(start.replace('</div>', ''));
+  await expect(page.locator('#match')).toHaveText('Differs');
+  const diagrams = page.locator('#diagram .tree');
+  await expect(diagrams).toHaveCount(2);
+  for (const diagram of await diagrams.all()) {
+    await expect(diagram.locator('.branch:not(.bad) :is(b,em)')).toHaveText(['div', '"A"']);
+  }
+
+  await editor.fill(start.replace('</div>', '<br></div>'));
+  await expect(page.locator('#diagram .bad b')).toHaveText(['br']);
+  await expect(page.locator('#diagram .bad')).toHaveCount(1);
+
+  await editor.fill('<div>A</div><q>');
+  await page.locator('#replay').click();
+  await expect(page.locator('#frames .bad b')).toHaveText(['q']);
+  await expect(page.locator('#frames .bad')).toHaveCount(1);
+});
+
 test('replay uses the selected document mode', async ({ page }) => {
   await page.goto(url);
   for (const name of ['The Quirks Course', 'The Back Nine']) {

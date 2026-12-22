@@ -974,10 +974,12 @@ function element(tag,text,cls){
   if(cls)node.className=cls;
   return node;
 }
-function treeLines(root){
-  const rows=[];
-  function visit(parent,prefix){
-    for(const node of parent.childNodes){
+function tree(root,other,title){
+  const diagram=element('div',undefined,'tree');
+  if(title)diagram.append(element('strong',title));
+  if(!root.hasChildNodes())diagram.append(element('span','(empty)'));
+  function visit(parent,otherParent,prefix){
+    for(const [i,node] of parent.childNodes.entries()){
       const last=node===parent.lastChild;
       const branch=prefix+(last?'└─':'├─');
       const tag=node.nodeType===1;
@@ -990,25 +992,16 @@ function treeLines(root){
         }
       }else if(node.nodeType===8)label='<!--'+node.data+'-->';
       else label=JSON.stringify(node.data);
-      rows.push({branch,tag,label,ns:node.namespaceURI});
-      if(tag)visit(node,prefix+(last?'  ':'│ '));
+      const alt=otherParent?.childNodes[i];
+      const diff=!alt||!node.cloneNode(false).isEqualNode(alt.cloneNode(false));
+      const line=element('div',undefined,'branch'+(diff?' bad':''));
+      line.append(element('i',branch),element(tag?'b':'em',label));
+      diagram.append(line);
+      if(tag)visit(node,alt,prefix+(last?'  ':'│ '));
     }
   }
-  visit(root,'');
-  return rows;
-}
-function tree(rows,other,title){
-  const node=element('div',undefined,'tree');
-  if(title)node.append(element('strong',title));
-  if(!rows.length)node.append(element('span','(empty)'));
-  rows.forEach(({branch,tag,label,ns},i)=>{
-    const alt=other[i];
-    const diff=!alt||alt.branch!==branch||alt.label!==label||alt.ns!==ns;
-    const line=element('div',undefined,'branch'+(diff?' bad':''));
-    line.append(element('i',branch),element(tag?'b':'em',label));
-    node.append(line);
-  });
-  return node;
+  visit(root,other,'');
+  return diagram;
 }
 function update(){
   const source=input.value, n=bytes(source);
@@ -1027,9 +1020,8 @@ function update(){
   $('match').textContent=match?'Matches':'Differs';
   $('mark').setAttribute('d',match?'M4 12l5 5L20 6':'M6 6l12 12M6 18 18 6');
   $('trees').classList.toggle('different',!match);
-  const a=treeLines(target), b=treeLines(actual);
-  $('diagram').replaceChildren(tree(a,b,match?'':'Target'));
-  if(!match)$('diagram').append(tree(b,a,'Yours'));
+  $('diagram').replaceChildren(tree(target,actual,match?'':'Target'));
+  if(!match)$('diagram').append(tree(actual,target,'Yours'));
   $('feedback').textContent=!match?'Match the highlighted nodes.':delta>0?'Cut '+delta+' more byte'+(delta===1?'':'s')+' to reach par.':'Ready to swing!';
 }
 function sync(){
@@ -1152,8 +1144,8 @@ function replay(source,fromWin=false){
     const mark=element('mark',s);
     prefix.replaceChildren(mark,document.createTextNode(source.slice(s.length)));
     prefix.scrollTop=Math.max(0,mark.getBoundingClientRect().height-prefix.clientHeight+24);
-    const rows=treeLines(parse(s)),prev=treeLines(parse(parts[Math.max(0,n-1)]));
-    frames.replaceChildren(tree(rows,prev));
+    const prev=parse(parts[Math.max(0,n-1)]);
+    frames.replaceChildren(tree(parse(s),prev));
     frames.scrollTop=frames.scrollHeight;
   }
   function stop(){
