@@ -65,6 +65,45 @@ for (const name of names.slice(1)) {
   });
 }
 
+test('hole indicators open unfinished and completed holes with their drafts', async ({ page }) => {
+  await page.goto(url);
+  const holes = page.locator('#progress').getByRole('button');
+  await expect(holes).toHaveCount(9);
+  const editor = page.locator('#html');
+  await editor.fill('<ul><li>A<li>B');
+  await page.locator('#swing').click();
+  await page.locator('#close').click();
+  await expect(holes.first()).toHaveAccessibleName(/Hole 1.*complete/);
+  await holes.nth(6).click();
+  await expect(page.locator('#hole')).toHaveText('HOLE 07 / 09');
+  await expect(holes.nth(6)).toHaveAttribute('aria-current', 'true');
+  await editor.fill('unfinished');
+  await page.setViewportSize({ width: 320, height: 640 });
+  await holes.first().click();
+  await expect(editor).toHaveValue('<ul><li>A<li>B');
+  await holes.nth(6).click();
+  await expect(editor).toHaveValue('unfinished');
+  await expect(page.locator('#progress')).toHaveText('1/9');
+});
+
+test('Enter advances after a keyboard swing and opens the final scorecard', async ({ page }) => {
+  await page.goto(url);
+  const editor = page.locator('#html');
+  await editor.fill('<ul><li>A<li>B');
+  await editor.press('Meta+Enter');
+  await expect(page.locator('#title')).toHaveText('On par!');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#hole')).toHaveText('HOLE 02 / 09');
+  await choose(page, 'The Nineteenth Hole');
+  await page.locator('#hint').click();
+  await page.locator('#reveal').click();
+  await editor.fill(await page.locator('#solution').textContent());
+  await editor.press('Control+Enter');
+  await expect(page.locator('#title')).toHaveText('Course complete!');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#title')).toHaveText('Scorecard');
+});
+
 test('preserves legacy shots, rejects incorrect ones and keeps separate drafts', async ({ page }) => {
   await page.goto(url);
   await page.evaluate(() => {
