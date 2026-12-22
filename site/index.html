@@ -2,8 +2,26 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
-<title>DOM Golf · Island Nine</title>
+<link rel="icon" type="image/x-icon" sizes="96x96" href="favicon.ico">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; img-src https://dom-golf.sirre.al/favicon.ico; base-uri 'none'; form-action 'none'">
+<title>DOM Golf · 64 HTML puzzles</title>
+<meta name="description" content="Play HTML code golf. Trim the HTML without changing the DOM. Each UTF-8 byte counts as one stroke. Beat par and share your scorecard.">
+<meta name="robots" content="max-image-preview:large">
+<link rel="canonical" href="https://dom-golf.sirre.al/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="DOM Golf">
+<meta property="og:url" content="https://dom-golf.sirre.al/">
+<meta property="og:title" content="DOM Golf · 64 HTML puzzles">
+<meta property="og:description" content="Play HTML code golf. Trim the HTML without changing the DOM. Each UTF-8 byte counts as one stroke. Beat par and share your scorecard.">
+<meta property="og:image" content="https://dom-golf.sirre.al/dom-golf.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="DOM Golf, with a golf flag inside angle brackets above a pixel art island course. Trim the HTML without changing the DOM.">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebSite","name":"DOM Golf","url":"https://dom-golf.sirre.al/"}
+</script>
 <style>
 :root{--ink:#112e39;--green:#006856;--lime:#c0f567;--paper:#fffef6;--line:#c5d4cd;--mono:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace}
 *{box-sizing:border-box}
@@ -206,7 +224,7 @@ dialog:has(#card){width:min(94%,560px)}
 </style>
 <main>
 <header>
-  <h1 aria-label="DOM Golf"><canvas id="logo" width="116" height="22"></canvas></h1>
+  <h1 aria-label="DOM Golf"><canvas id="logo" width="116" height="22">DOM Golf</canvas></h1>
   <div class="group">
     <button id="help" aria-label="How to play"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.83q-1 .4-1 1.7M12 16.7v.1"/></svg><span>How to play</span></button>
     <button class="solid" id="scores" aria-label="Scorecard"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 9v11m6-11v11M3 14.5h18"/></svg><span>Scorecard</span></button>
@@ -283,6 +301,7 @@ dialog:has(#card){width:min(94%,560px)}
 </dialog>
 <script>
 'use strict';
+if(location.protocol==='file:')document.querySelector('link[rel=icon]').remove();
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2,'0');
 const bytes = s => new TextEncoder().encode(s).length;
@@ -931,6 +950,7 @@ function save(){
   }
   try{localStorage.setItem(storageKey,JSON.stringify({active:courseId,sound,rounds}))}catch{saved=false}
 }
+const gameTitle=document.title;
 function selectCourse(id){
   courseId=id;
   const c=courses[id];
@@ -939,7 +959,7 @@ function selectCourse(id){
   drafts=c.drafts;
   $('courseName').textContent=c.name;
   $('courses').setAttribute('aria-label','Courses, '+c.name);
-  document.title='DOM Golf · '+c.name;
+  document.title=id==='island'?gameTitle:'DOM Golf · '+c.name;
   $('nav').hidden=course.length===1;
   loadHole(c.index);
 }

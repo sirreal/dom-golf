@@ -12,6 +12,7 @@ test('plays all nine holes and verifies replay, scoring, and layout', async ({ p
     if (r.url() !== process.env.DOM_GOLF_URL && !r.url().startsWith('file:')) requests.push(r.url());
   });
   await page.goto(process.env.DOM_GOLF_URL || pathToFileURL(path.join(__dirname, '../site/index.html')).href);
+  await expect(page).toHaveTitle(await page.locator('meta[property="og:title"]').getAttribute('content'));
   const footer = page.locator('footer');
   await expect(footer.getByRole('link', { name: 'sirre.al' })).toBeVisible();
   await expect(footer.getByRole('link', { name: 'sirre.al' })).toHaveAttribute('href', 'https://sirre.al/');
