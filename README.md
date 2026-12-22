@@ -27,6 +27,12 @@ After your first successful shot, open **Scorecard → Share scorecard**. Add an
 
 The game creates the image locally. It excludes solutions and does not save the player name. The embedded handwriting font is [Caveat](https://github.com/googlefonts/caveat) from `@fontsource/caveat` 5.3.1 (`caveat-latin-600-normal.woff2`), licensed under the [SIL Open Font License](site/Caveat-OFL.txt).
 
+## Link previews
+
+The four-second Open Graph video shows a shot on Island Nine. Its first frame is the PNG preview. Playing the game never loads either file.
+
+After changing the logo, Island Nine landscape or tagline, run `npm ci` and `node share.js` from `tests/` to regenerate the PNG, MP4 and favicon. The script requires Chrome and FFmpeg with the `libx264` encoder.
+
 ## Tests
 
 Run `npm ci` and `npm test` from `tests/`. The tests use installed Chrome by default. Set `BROWSER` to `firefox` or `webkit` to use a Playwright browser, or set `BROWSER_PATH` to select an executable.
