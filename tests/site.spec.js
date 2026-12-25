@@ -30,6 +30,9 @@ test('plays all nine holes and verifies replay, scoring, and layout', async ({ p
   assert.match(await read('feedback'), /Short by 15/);
   await enter('<ul><li>AB');
   assert.equal(await read('match'), 'Differs');
+  assert.equal(await read('bytes'), '10 bytes');
+  assert.equal(await read('delta'), 'DOM differs');
+  await expect(page.locator('#delta')).not.toContainClass('good');
   assert.equal(await page.locator('.tree').count(), 2);
   await click('swing');
   assert.match(await read('feedback'), /water/);
@@ -60,6 +63,7 @@ test('plays all nine holes and verifies replay, scoring, and layout', async ({ p
       await enter('<svg><g/><g><p>🏝');
       assert.equal(await read('match'), 'Matches');
       assert.equal(await read('delta'), '1 under par');
+      await expect(page.locator('#delta')).toContainClass('good');
     }
     await click('swing');
     assert.equal(await read('title'), i === 9 ? 'Course complete!' : i === 5 ? 'Under par!' : 'On par!');

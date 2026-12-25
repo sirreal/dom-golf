@@ -1015,8 +1015,8 @@ function update(){
   $('paint').replaceChildren(...source.split(/(<[^>]*>)/g).map((s,i)=>i%2?element('span',s):document.createTextNode(s)),document.createTextNode('\n'));
   sync();
   $('bytes').textContent=n+(n===1?' byte':' bytes');
-  $('delta').textContent=delta===0?'At par':Math.abs(delta)+(delta>0?' over par':' under par');
-  $('delta').classList.toggle('good',delta<=0);
+  $('delta').textContent=!match?'DOM differs':delta===0?'At par':Math.abs(delta)+(delta>0?' over par':' under par');
+  $('delta').classList.toggle('good',match&&delta<=0);
   $('match').textContent=match?'Matches':'Differs';
   $('mark').setAttribute('d',match?'M4 12l5 5L20 6':'M6 6l12 12M6 18 18 6');
   $('trees').classList.toggle('different',!match);
